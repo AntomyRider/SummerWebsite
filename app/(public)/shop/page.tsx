@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ShopBrowser } from "@/components/public/shop/browser";
+import { ShopBackground } from "@/components/public/shop/shop-background";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata = createMetadata({
@@ -35,8 +36,13 @@ function ShopFallback() {
 
 export default function ShopPage() {
   return (
-    <Suspense fallback={<ShopFallback />}>
-      <ShopBrowser />
-    </Suspense>
+    <>
+      <ShopBackground />
+      <div className="relative z-10">
+        <Suspense fallback={<ShopFallback />}>
+          <ShopBrowser />
+        </Suspense>
+      </div>
+    </>
   );
 }

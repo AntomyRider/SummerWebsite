@@ -1,10 +1,19 @@
+import { useId } from "react";
+import { SceneParallax } from "@/components/public/scene-parallax";
+
 function PalmSilhouette({
   className,
   frondsClassName,
+  idPrefix,
 }: {
   className?: string;
   frondsClassName?: string;
+  idPrefix: string;
 }) {
+  const bodyGrad = `${idPrefix}-body`;
+  const rimGrad = `${idPrefix}-rim`;
+  const backGrad = `${idPrefix}-back`;
+
   return (
     <svg
       viewBox="0 0 320 440"
@@ -13,14 +22,50 @@ function PalmSilhouette({
       aria-hidden="true"
       className={className}
     >
+      <defs>
+        {/* 3D top-lit sunset fill fading into deep silhouette */}
+        <linearGradient id={bodyGrad} x1="25%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stopColor="#26150b" />
+          <stop offset="38%" stopColor="#0a0706" />
+          <stop offset="100%" stopColor="#030303" />
+        </linearGradient>
+        {/* Warm rim specular stroke */}
+        <linearGradient id={rimGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="rgba(255, 237, 213, 0.44)" />
+          <stop offset="38%" stopColor="rgba(251, 146, 60, 0.28)" />
+          <stop offset="100%" stopColor="rgba(154, 52, 18, 0.1)" />
+        </linearGradient>
+        <linearGradient id={backGrad} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#090605" />
+          <stop offset="100%" stopColor="#020202" />
+        </linearGradient>
+      </defs>
+
+      {/* Subtle 3D thickness offset behind curved trunk */}
+      <path
+        d="M52 440 C66 360 92 275 138 195 C154 166 168 148 176 136 L191 142 C182 158 170 182 156 212 C116 292 98 368 88 440 Z"
+        transform="translate(4, 3)"
+        fill={`url(#${backGrad})`}
+        opacity="0.72"
+      />
+
       <g
-        fill="#050505"
-        stroke="rgba(251, 146, 60, 0.16)"
-        strokeWidth="0.75"
+        fill={`url(#${bodyGrad})`}
+        stroke={`url(#${rimGrad})`}
+        strokeWidth="0.9"
         strokeLinejoin="round"
       >
         {/* Curved leaning palm trunk */}
         <path d="M52 440 C66 360 92 275 138 195 C154 166 168 148 176 136 L191 142 C182 158 170 182 156 212 C116 292 98 368 88 440 Z" />
+
+        {/* Subtle sunlit ridge highlight along upper-inner trunk */}
+        <path
+          d="M174 140 C166 152 152 170 137 198 C93 276 68 358 56 432"
+          fill="none"
+          stroke="rgba(255, 237, 213, 0.2)"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
 
         <g className={frondsClassName}>
           {/* Upper-left arching frond */}
@@ -49,14 +94,22 @@ function PalmSilhouette({
   );
 }
 
+const HERO_PARTICLES = [
+  { left: "14%", bottom: "20%", size: "size-1.5", delay: "0s", dur: "8.5s", depth: "scene-depth-front" },
+  { left: "30%", bottom: "32%", size: "size-1", delay: "2.4s", dur: "10.5s", depth: "scene-depth-back" },
+  { left: "44%", bottom: "16%", size: "size-1", delay: "4.1s", dur: "9.5s", depth: "scene-depth-mid" },
+  { left: "62%", bottom: "26%", size: "size-1.5", delay: "1.3s", dur: "9s", depth: "scene-depth-front" },
+  { left: "78%", bottom: "22%", size: "size-1", delay: "3.2s", dur: "11s", depth: "scene-depth-back" },
+  { left: "88%", bottom: "34%", size: "size-1", delay: "5s", dur: "10s", depth: "scene-depth-mid" },
+] as const;
+
 export function HeroBackground() {
+  const uid = useId().replace(/:/g, "");
+
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-    >
-      {/* Top-down Volumetric Orange Cone Spotlight */}
-      <div className="absolute inset-x-0 top-14 bottom-0 overflow-hidden">
+    <SceneParallax>
+      {/* Far parallax layer: top-down volumetric orange cone spotlight */}
+      <div className="scene-depth-back absolute inset-x-0 top-14 bottom-0 overflow-hidden">
         {/* Top source line flare */}
         <div className="mx-auto h-px w-72 bg-gradient-to-r from-transparent via-orange-400/80 to-transparent" />
         <div className="mx-auto -mt-3 h-10 w-64 rounded-full bg-orange-500/25 blur-2xl" />
@@ -97,34 +150,67 @@ export function HeroBackground() {
         }}
       />
 
-      {/* Warm corner backlights (full-viewport so glow never clips to a box edge) */}
+      {/* Far parallax layer: warm corner backlights */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="scene-depth-back absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle 420px at 8% 88%, rgba(234, 88, 12, 0.2), transparent 100%), radial-gradient(circle 420px at 92% 88%, rgba(234, 88, 12, 0.2), transparent 100%)",
+            "radial-gradient(circle 420px at 8% 88%, rgba(234, 88, 12, 0.22), transparent 100%), radial-gradient(circle 420px at 92% 88%, rgba(234, 88, 12, 0.22), transparent 100%)",
         }}
       />
 
-      {/* Left palm tree silhouette */}
-      <div className="absolute bottom-0 -left-6 w-48 sm:w-64 md:w-80 lg:w-[26rem]">
+      {/* Subtle 3D perspective floor plane grid at horizon bottom */}
+      <div
+        className="absolute inset-x-[-10%] -bottom-10 h-52 opacity-25"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(251, 146, 60, 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(251, 146, 60, 0.12) 1px, transparent 1px)",
+          backgroundSize: "52px 52px",
+          transform:
+            "perspective(460px) rotateX(68deg) translate3d(calc(var(--px, 0) * -10px), 0, 0)",
+          transformOrigin: "center bottom",
+          maskImage:
+            "linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 80%)",
+          WebkitMaskImage:
+            "linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 80%)",
+        }}
+      />
+
+      {/* Floating 3D depth dust particles */}
+      {HERO_PARTICLES.map((p, i) => (
+        <span
+          key={`hero-p-${i}`}
+          className={`animate-depth-float ${p.depth} absolute rounded-full bg-orange-300/70 blur-[0.5px] ${p.size}`}
+          style={{
+            left: p.left,
+            bottom: p.bottom,
+            animationDelay: p.delay,
+            animationDuration: p.dur,
+          }}
+        />
+      ))}
+
+      {/* Foreground 3D parallax layer: Left palm tree silhouette */}
+      <div className="scene-depth-palm-left absolute bottom-0 -left-6 w-48 sm:w-64 md:w-80 lg:w-[26rem]">
         <div className="animate-palm-left">
           <PalmSilhouette
-            className="relative h-auto w-full"
+            idPrefix={`${uid}-left`}
+            className="relative h-auto w-full drop-shadow-[0_-8px_26px_rgba(234,88,12,0.16)]"
             frondsClassName="animate-palm-fronds-left"
           />
         </div>
       </div>
 
-      {/* Right palm tree silhouette (mirrored & slightly varied) */}
-      <div className="absolute bottom-0 -right-6 w-44 translate-y-2 sm:w-60 md:w-76 lg:w-[24rem]">
+      {/* Foreground 3D parallax layer: Right palm tree silhouette (mirrored) */}
+      <div className="scene-depth-palm-right absolute -right-6 bottom-0 w-44 translate-y-2 sm:w-60 md:w-76 lg:w-[24rem]">
         <div className="animate-palm-right">
           <PalmSilhouette
-            className="relative h-auto w-full -scale-x-100"
+            idPrefix={`${uid}-right`}
+            className="relative h-auto w-full -scale-x-100 drop-shadow-[0_-8px_26px_rgba(234,88,12,0.16)]"
             frondsClassName="animate-palm-fronds-right"
           />
         </div>
       </div>
-    </div>
+    </SceneParallax>
   );
 }
