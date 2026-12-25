@@ -5,11 +5,17 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates openssl \
   && rm -rf /var/lib/apt/lists/*
 
-# 1) Install dependencies (use npm install so Linux optional native binaries
-#    omitted by a Windows-generated package-lock.json are resolved properly)
+# 1) Install dependencies from lockfile, plus explicit linux-x64-gnu optional
+#    native binaries omitted by the Windows-generated package-lock.json
 FROM base AS deps
 COPY package.json package-lock.json ./
-RUN npm install --no-audit --no-fund --include=optional
+RUN npm ci --no-audit --no-fund \
+  && npm install --no-save --no-audit --no-fund \
+    lightningcss-linux-x64-gnu@1.32.0 \
+    @tailwindcss/oxide-linux-x64-gnu@4.3.3 \
+    @next/swc-linux-x64-gnu@16.5.3 \
+    @next/safe-image-optimization-linux-x64-gnu@0.0.5 \
+    @unrs/resolver-binding-linux-x64-gnu@1.13.0
 
 # 2) Build Prisma client & Next.js standalone bundle
 FROM base AS builder
