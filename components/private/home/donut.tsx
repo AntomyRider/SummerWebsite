@@ -118,7 +118,7 @@ export function HomeDonut({
       aria-label="กราฟวงแหวนสัดส่วน"
       className="flex h-full flex-col overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-950"
     >
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-800 px-4 py-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-neutral-800 px-3 py-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-neutral-200">
           <span className="truncate">
             {mode === "payment" ? "สัดส่วนช่องทางเติมเงิน" : "สัดส่วนหมวดหมู่สินค้า"}
@@ -159,11 +159,11 @@ export function HomeDonut({
         </div>
       </div>
 
-      <div className="flex flex-1 items-center gap-5 p-4">
+      <div className="flex flex-1 flex-col items-center gap-4 p-4 sm:flex-row sm:gap-5">
         {loading && slices.length === 0 ? (
-          <div className="flex w-full items-center gap-5" aria-busy="true">
+          <div className="flex w-full flex-col items-center gap-4 sm:flex-row sm:gap-5" aria-busy="true">
             <div className="size-40 shrink-0 animate-pulse rounded-full bg-neutral-900/70" />
-            <div className="flex-1 space-y-2.5">
+            <div className="w-full flex-1 space-y-2.5">
               <div className="h-4 animate-pulse rounded bg-neutral-900/70" />
               <div className="h-4 animate-pulse rounded bg-neutral-900/70" />
               <div className="h-4 animate-pulse rounded bg-neutral-900/70" />
@@ -237,7 +237,7 @@ export function HomeDonut({
               </div>
             </div>
 
-            <ul className="min-w-0 flex-1 space-y-2.5">
+            <ul className="w-full min-w-0 flex-1 space-y-2.5 sm:w-auto">
               {data.map((entry) => {
                 const isActive = activeKey === entry.key;
                 return (

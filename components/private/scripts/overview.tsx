@@ -424,6 +424,10 @@ export function ScriptsOverview() {
         <div className="flex min-h-96 flex-1 flex-col lg:col-span-8 lg:min-h-0">
           <DataTable<LoaderLogDTO>
             ariaLabel="ตารางประวัติการโหลดสคริปต์"
+            mobileView="timeline"
+            mobileDotClassName={(row) =>
+              row.result === "OK" ? "bg-emerald-400" : "bg-red-400"
+            }
             data={logs}
             columns={columns}
             loading={loadingLogs && !overview}

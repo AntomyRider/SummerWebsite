@@ -79,7 +79,7 @@ export function StatCard({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-neutral-800/80 bg-neutral-950 p-4 transition-colors hover:border-neutral-700/80 ${className}`}
+      className={`relative overflow-hidden rounded-2xl border border-neutral-800/80 bg-neutral-950 p-3 transition-colors hover:border-neutral-700/80 sm:p-4 ${className}`}
     >
       <div className="relative z-10 min-w-0">
         <div className="flex items-center gap-1.5">
@@ -99,7 +99,7 @@ export function StatCard({
           )}
         </div>
         <p
-          className={`mt-1.5 text-2xl font-semibold tracking-tight tabular-nums ${
+          className={`mt-1.5 truncate text-lg font-semibold tracking-tight tabular-nums sm:text-2xl ${
             valueClassName ?? styles.value
           }`}
         >
@@ -109,7 +109,7 @@ export function StatCard({
       <Icon
         aria-hidden="true"
         strokeWidth={1.5}
-        className={`pointer-events-none absolute -right-3 -bottom-3 size-20 opacity-15 ${
+        className={`pointer-events-none absolute -right-3 -bottom-3 size-16 opacity-15 sm:size-20 ${
           iconClassName ?? styles.icon
         }`}
       />
@@ -136,7 +136,7 @@ export function Stats({ items, columns, className = "" }: StatsProps) {
 
   return (
     <div
-      className={`grid grid-cols-1 gap-3 ${GRID_COLUMNS[resolvedColumns]} ${className}`}
+      className={`grid grid-cols-2 gap-2.5 sm:gap-3 ${GRID_COLUMNS[resolvedColumns]} ${className}`}
     >
       {items.map((item) => (
         <StatCard key={item.label} {...item} />

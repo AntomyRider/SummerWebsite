@@ -67,7 +67,11 @@ export function HomeStats({ kpis, loading = false }: HomeStatsProps) {
 
   if (loading && !kpis) {
     return (
-      <div className="grid grid-cols-4 gap-3" aria-busy="true" aria-label="กำลังโหลดสถิติ">
+      <div
+        className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4"
+        aria-busy="true"
+        aria-label="กำลังโหลดสถิติ"
+      >
         {Array.from({ length: 4 }).map((_, idx) => (
           <div
             key={`stat-skel-${idx}`}

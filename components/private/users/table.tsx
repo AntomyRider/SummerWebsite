@@ -141,6 +141,7 @@ export function UsersTable() {
     <>
       <DataTable<AdminUserDTO>
         ariaLabel="ตารางผู้ใช้งาน"
+        mobileView="compact"
         data={users}
         columns={columns}
         loading={loading}

@@ -42,7 +42,7 @@ export function ProductCard({
 
   return (
     <article
-      className={`flex flex-col gap-3 rounded-3xl border border-neutral-800 bg-neutral-950 p-3 transition-colors hover:border-neutral-700 ${className}`}
+      className={`flex flex-col gap-2.5 rounded-3xl border border-neutral-800 bg-neutral-950 p-2.5 transition-colors hover:border-neutral-700 sm:gap-3 sm:p-3 ${className}`}
     >
       {href ? (
         <Link

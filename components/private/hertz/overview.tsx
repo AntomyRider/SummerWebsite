@@ -388,6 +388,14 @@ export function HertzOverview() {
         <div className="flex min-h-96 flex-1 flex-col lg:col-span-8 lg:min-h-0">
           <DataTable<ProgramLogDTO>
             ariaLabel="ตารางประวัติการใช้งานโปรแกรม Hertz"
+            mobileView="timeline"
+            mobileDotClassName={(row) =>
+              row.result === "OK"
+                ? "bg-emerald-400"
+                : row.result === "RESET_COOLDOWN"
+                  ? "bg-amber-400"
+                  : "bg-red-400"
+            }
             data={logs}
             columns={columns}
             loading={loadingLogs && !overview}

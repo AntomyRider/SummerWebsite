@@ -10,8 +10,12 @@ import { ErrorPopup } from "./errorPopup";
 import { Filter, type FilterOption } from "./filter";
 import { Pagination } from "./pagination";
 import { Search } from "./search";
+import { MobileTableCard } from "./table/card";
+import { MobileTableCompact } from "./table/compact";
+import { MobileTableTimeline } from "./table/timeline";
 
 export type { TableAction };
+export type MobileTableView = "card" | "compact" | "timeline";
 
 export type TableColumn<T> = {
   key: string;
@@ -52,6 +56,10 @@ export type DataTableProps<T extends { id: string }> = {
   // Row Actions (1 inline, > 1 collapsed into "..." dropdown)
   actions?: (row: T) => TableAction[];
   actionsHeader?: string;
+
+  // Mobile layout variant (< md breakpoint)
+  mobileView?: MobileTableView;
+  mobileDotClassName?: (row: T) => string;
 
   // Pagination (auto-calculates rows to fit viewport when pageSize is omitted)
   showPagination?: boolean;
@@ -98,6 +106,9 @@ export function DataTable<T extends { id: string }>({
 
   actions,
   actionsHeader = "จัดการ",
+
+  mobileView = "card",
+  mobileDotClassName,
 
   showPagination = true,
   page: controlledPage,
@@ -159,16 +170,19 @@ export function DataTable<T extends { id: string }>({
       className={`flex min-h-0 flex-1 flex-col rounded-3xl border border-neutral-800 bg-neutral-950 ${className}`}
     >
       {hasToolbar && (
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-neutral-800 px-4 py-2.5">
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            {hasSearch && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-neutral-800 px-3 py-2.5 sm:px-4">
+          {hasSearch && (
+            <div className="w-full sm:w-auto">
               <Search
                 value={searchValue}
                 onChange={onSearchChange}
                 placeholder={searchPlaceholder}
                 ariaLabel={searchPlaceholder}
               />
-            )}
+            </div>
+          )}
+
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-1">
             {hasFilter && filterOptions && (
               <Filter
                 options={filterOptions}
@@ -178,31 +192,31 @@ export function DataTable<T extends { id: string }>({
                 defaultValue={filterDefaultValue}
               />
             )}
-          </div>
 
-          <div className="flex items-center gap-2">
-            {onRefresh && (
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={loading || refreshing}
-                onClick={onRefresh}
-              >
-                <RefreshCw
-                  className={`size-3.5 shrink-0 ${
-                    loading || refreshing ? "animate-spin" : ""
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>{refreshLabel}</span>
-              </Button>
-            )}
-            {onCreate && (
-              <Button variant="primary" size="sm" onClick={onCreate}>
-                <Plus className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{createLabel}</span>
-              </Button>
-            )}
+            <div className="ml-auto flex items-center gap-2">
+              {onRefresh && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={loading || refreshing}
+                  onClick={onRefresh}
+                >
+                  <RefreshCw
+                    className={`size-3.5 shrink-0 ${
+                      loading || refreshing ? "animate-spin" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{refreshLabel}</span>
+                </Button>
+              )}
+              {onCreate && (
+                <Button variant="primary" size="sm" onClick={onCreate}>
+                  <Plus className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{createLabel}</span>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -225,11 +239,55 @@ export function DataTable<T extends { id: string }>({
         />
       )}
 
+      {/* Mobile view (< md): Card / Compact / Timeline */}
+      <div
+        role="region"
+        aria-label={ariaLabel}
+        className={`min-h-0 flex-1 overflow-y-auto md:hidden ${
+          showPagination
+            ? ""
+            : !hasToolbar && !error
+              ? "rounded-xl"
+              : "rounded-b-xl"
+        }`}
+      >
+        {mobileView === "compact" ? (
+          <MobileTableCompact
+            data={visibleData}
+            columns={columns}
+            loading={loading}
+            skeletonRows={skeletonRows}
+            emptyMessage={emptyMessage}
+            actions={actions}
+          />
+        ) : mobileView === "timeline" ? (
+          <MobileTableTimeline
+            data={visibleData}
+            columns={columns}
+            loading={loading}
+            skeletonRows={skeletonRows}
+            emptyMessage={emptyMessage}
+            actions={actions}
+            dotClassName={mobileDotClassName}
+          />
+        ) : (
+          <MobileTableCard
+            data={visibleData}
+            columns={columns}
+            loading={loading}
+            skeletonRows={skeletonRows}
+            emptyMessage={emptyMessage}
+            actions={actions}
+          />
+        )}
+      </div>
+
+      {/* Desktop view (md+): Standard scrollable table */}
       <div
         role="region"
         tabIndex={0}
         aria-label={ariaLabel}
-        className={`min-h-0 flex-1 overflow-auto focus-visible:outline-2 focus-visible:outline-neutral-300 ${
+        className={`hidden min-h-0 flex-1 overflow-auto focus-visible:outline-2 focus-visible:outline-neutral-300 md:block ${
           showPagination
             ? ""
             : !hasToolbar && !error

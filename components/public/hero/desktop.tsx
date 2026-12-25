@@ -4,7 +4,7 @@ import { HeroBackground } from "./hero-background";
 
 export const DesktopHero = () => {
   return (
-    <section className="relative flex flex-1 w-full items-center justify-center text-center">
+    <section className="relative hidden w-full flex-1 items-center justify-center overflow-x-clip text-center sm:flex">
       <HeroBackground />
       <div className="relative z-10 px-4">
         <div className="relative inline-block select-none">

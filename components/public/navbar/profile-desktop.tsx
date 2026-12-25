@@ -10,7 +10,7 @@ import { Tooltip } from "@/components/ui/toolTips";
 import { getDiscordAvatarUrl } from "@/lib/initial";
 import { toast } from "@/stores/toastStore";
 
-type AuthUser = {
+export type AuthUser = {
   id: string;
   discordId: string;
   username: string;
@@ -20,7 +20,7 @@ type AuthUser = {
   role: "USER" | "ADMIN";
 };
 
-function formatBalance(balance: string): string {
+export function formatBalance(balance: string): string {
   const num = Number(balance);
   if (Number.isNaN(num)) return "฿0.00";
   return `฿${new Intl.NumberFormat("th-TH", {

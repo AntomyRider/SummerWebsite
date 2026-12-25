@@ -241,8 +241,8 @@ export function HomeGraph({
       aria-label="กราฟแนวโน้มยอดขายและการเติมเงิน"
       className="flex h-full flex-col overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-950"
     >
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-800 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-neutral-800 px-3 py-3 sm:gap-3 sm:px-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-200">
             <span className="truncate">แนวโน้มยอดขายและการเติมเงิน</span>
           </div>
@@ -331,7 +331,7 @@ export function HomeGraph({
         </div>
       </div>
 
-      <div className="h-[300px] w-full p-4">
+      <div className="h-[240px] w-full p-3 sm:h-[300px] sm:p-4">
         {loading && data.length === 0 ? (
           <div
             className="h-full w-full animate-pulse rounded-2xl bg-neutral-900/60"

@@ -41,9 +41,9 @@ export function HomeDashboard() {
         loading={loading}
       />
 
-      {/* Middle row: graph (7 cols) + donut (5 cols), matched heights */}
-      <div className="grid grid-cols-12 items-stretch gap-3">
-        <div className="col-span-7 flex min-w-0 flex-col">
+      {/* Middle row: graph (7 cols) + donut (5 cols), matched heights on lg+ */}
+      <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col lg:col-span-7">
           <HomeGraph
             series={overview?.series ?? []}
             range={range}
@@ -53,7 +53,7 @@ export function HomeDashboard() {
             onChartModeChange={setChartMode}
           />
         </div>
-        <div className="col-span-5 flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-col lg:col-span-5">
           <HomeDonut
             paymentSlices={overview?.donuts.payment ?? []}
             categorySlices={overview?.donuts.category ?? []}
@@ -64,12 +64,12 @@ export function HomeDashboard() {
         </div>
       </div>
 
-      {/* Bottom row: recent topups (6 cols) + recent buys (6 cols), matched heights */}
-      <div className="grid grid-cols-12 items-stretch gap-3">
-        <div className="col-span-6 flex min-w-0 flex-col">
+      {/* Bottom row: recent topups (6 cols) + recent buys (6 cols), matched heights on lg+ */}
+      <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col lg:col-span-6">
           <RecentTopup items={overview?.recentTopups ?? []} loading={loading} />
         </div>
-        <div className="col-span-6 flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-col lg:col-span-6">
           <RecentBuy items={overview?.recentBuys ?? []} loading={loading} />
         </div>
       </div>

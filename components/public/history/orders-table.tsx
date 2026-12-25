@@ -191,6 +191,7 @@ export function HistoryOrdersTable() {
     <>
       <DataTable<OrderDTO>
         ariaLabel="ตารางประวัติการสั่งซื้อ"
+        mobileView="compact"
         data={filteredOrders}
         columns={columns}
         loading={loading}

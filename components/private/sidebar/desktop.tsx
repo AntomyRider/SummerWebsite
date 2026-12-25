@@ -120,7 +120,7 @@ export const SidebarDesktop = () => {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-0 flex h-dvh w-60 shrink-0 self-start flex-col justify-between overflow-y-auto bg-neutral-950 p-3">
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 self-start flex-col justify-between overflow-y-auto bg-neutral-950 p-3 lg:flex">
       <div className="space-y-5">
         <div className="px-2.5 pt-1">
           <Link

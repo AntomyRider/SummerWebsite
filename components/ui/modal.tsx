@@ -162,7 +162,7 @@ export function Modal({
     >
       <div className="flex max-h-[85dvh] flex-col">
         {shouldRenderHeader && (
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-800 px-5 py-3">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-800 px-4 py-3 sm:px-5">
             {header ? (
               <div className="min-w-0 flex-1">{header}</div>
             ) : (
@@ -170,7 +170,7 @@ export function Modal({
                 {title && (
                   <h2
                     id={titleId}
-                    className="text-sm text-neutral-100"
+                    className="truncate text-sm text-neutral-100"
                   >
                     {title}
                   </h2>
@@ -203,7 +203,7 @@ export function Modal({
         )}
 
         <div
-          className={`min-h-0 flex-1 px-5 py-4 ${
+          className={`min-h-0 flex-1 px-4 py-3.5 sm:px-5 sm:py-4 ${
             scrollable ? "overflow-y-auto" : ""
           } ${bodyClassName}`}
         >
@@ -212,7 +212,7 @@ export function Modal({
 
         {footer && (
           <div
-            className={`flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-neutral-800 px-5 py-3.5 ${footerClassName}`}
+            className={`flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-neutral-800 px-4 py-3 sm:px-5 sm:py-3.5 ${footerClassName}`}
           >
             {footer}
           </div>

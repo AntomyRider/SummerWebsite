@@ -30,7 +30,7 @@ export function ProductsGrid({ categoryId, onProductAction }: ProductsGridProps)
       <div
         aria-busy="true"
         aria-label="กำลังโหลดสินค้า"
-        className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-6"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5"
       >
         {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
           <div
@@ -80,7 +80,7 @@ export function ProductsGrid({ categoryId, onProductAction }: ProductsGridProps)
       <Stagger
         key={categoryId ?? "all"}
         stepMs={60}
-        className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5"
       >
         {publicProducts.map((product) => (
           <ProductCard

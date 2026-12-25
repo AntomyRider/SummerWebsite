@@ -627,3 +627,72 @@ dialog::backdrop {
     animation-fill-mode: both;
   }
 }
+
+/* Mobile slide-over <dialog> drawer (top-layer enter & exit) */
+dialog.mobile-drawer {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 280ms;
+  transition-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mobile-drawer {
+    transform: translateX(-100%);
+  }
+}
+
+dialog.mobile-drawer[open]:not([data-closing]) {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.mobile-drawer[open]:not([data-closing]) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mobile-drawer[open]:not([data-closing]) {
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    dialog.mobile-drawer[open]:not([data-closing]) {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+dialog.mobile-drawer::backdrop {
+  background-color: rgb(0 0 0 / 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 280ms;
+  transition-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog.mobile-drawer[open]:not([data-closing])::backdrop {
+  background-color: rgb(0 0 0 / 0.7);
+}
+
+@starting-style {
+  dialog.mobile-drawer[open]:not([data-closing])::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.mobile-drawer,
+  dialog.mobile-drawer::backdrop {
+    transition-duration: 120ms;
+  }
+}

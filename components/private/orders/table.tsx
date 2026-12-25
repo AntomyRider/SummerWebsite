@@ -188,6 +188,7 @@ export function OrdersTable() {
     <>
       <DataTable<AdminOrderDTO>
         ariaLabel="ตารางคำสั่งซื้อ"
+        mobileView="compact"
         data={adminOrders}
         columns={columns}
         loading={loading}

@@ -175,6 +175,7 @@ export function HistoryPaymentsTable() {
   return (
     <DataTable<MyPaymentDTO>
       ariaLabel="ตารางประวัติการเติมเงิน"
+      mobileView="compact"
       data={filteredPayments}
       columns={columns}
       loading={loadingPayments}

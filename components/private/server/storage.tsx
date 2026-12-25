@@ -292,7 +292,7 @@ export function ServerStorageOverview() {
                       />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] tabular-nums">
+                    <div className="grid grid-cols-1 gap-2 pt-1 text-[11px] tabular-nums sm:grid-cols-3">
                       <div>
                         <p className="text-neutral-500">ใช้ไป</p>
                         <p className="mt-0.5 font-mono font-medium text-neutral-200">

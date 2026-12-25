@@ -6,15 +6,16 @@ import { usePathname } from "next/navigation";
 import { Download, Home, ShoppingBag, Wallet } from "lucide-react";
 import { Tooltip } from "@/components/ui/toolTips";
 import { HertzDownloadModal } from "./hertz-download-modal";
+import { PublicNavbarMobile } from "./mobile";
 import { ProfileDesktop } from "./profile-desktop";
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { href: "/", label: "หน้าแรก", icon: Home },
   { href: "/shop", label: "ร้านค้า", icon: ShoppingBag },
   { href: "/topup", label: "เติมเงิน", icon: Wallet },
 ] as const;
 
-function isActivePath(pathname: string, href: string): boolean {
+export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -25,8 +26,10 @@ export function PublicNavbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-b-neutral-900 bg-neutral-950 ">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4">
+      <PublicNavbarMobile onOpenDownload={() => setDownloadOpen(true)} />
+
+      <header className="sticky top-0 z-40 hidden border-b border-b-neutral-900 bg-neutral-950 md:block">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
         {/* Left: Brand + Primary Navigation */}
         <div className="flex items-center gap-6 lg:gap-8">
           <nav aria-label="เมนูหลัก">
