@@ -1,0 +1,54 @@
+# syntax=docker/dockerfile:1
+
+FROM node:22-alpine AS base
+WORKDIR /app
+RUN apk add --no-cache libc6-compat
+
+# 1) Install dependencies cleanly from lockfile
+FROM base AS deps
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# 2) Build Prisma client & Next.js standalone bundle
+FROM base AS builder
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+ARG NEXT_PUBLIC_SITE_URL=https://summerx.pro
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+# Placeholder DATABASE_URL used solely so Prisma 7 config loads during generate/build
+ENV DATABASE_URL="postgresql://build:build@localhost:5432/build"
+
+RUN npx prisma generate --schema prisma/schema.prisma
+RUN npm run build
+
+# 3) One-shot migration/db-push runner (invoked explicitly via compose profile)
+FROM base AS migrator
+ENV NODE_ENV=production
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json prisma.config.ts ./
+COPY prisma ./prisma
+CMD ["npx", "prisma", "db", "push", "--schema", "prisma/schema.prisma"]
+
+# 4) Minimal production runtime (non-root)
+FROM base AS runner
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV HOSTNAME="0.0.0.0"
+ENV PORT=3000
+
+RUN addgroup --system --gid 1001 nodejs \
+  && adduser --system --uid 1001 nextjs
+
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/v1/public/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "server.js"]

@@ -1,0 +1,376 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model Category {
+  id String @id @default(uuid())
+  name String @unique
+  image String?
+  isActive Boolean @default(true)
+  products Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id String @id @default(uuid())
+  name String @unique
+  description String?
+  image String?
+  price Decimal @db.Decimal(10, 2)
+  stock String? @db.Text
+  isActive Boolean @default(true)
+
+  categoryId String
+  category Category @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum LicenseKeyStatus {
+  UNUSED
+  ACTIVE
+  EXPIRED
+  BANNED
+}
+
+enum KeyType {
+  PROGRAM
+  SCRIPT
+}
+
+enum PaymentMethod {
+  TRUEMONEY
+  BANKING
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  REJECTED
+}
+
+model User {
+  id         String     @id @default(uuid())
+  discordId  String     @unique
+  username   String
+  email      String?
+  avatar     String?
+  balance    Decimal    @default(0) @db.Decimal(10, 2)
+  role       Role       @default(USER)
+  orders     Order[]
+  keyBatches KeyBatch[]
+  payments   Payment[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+model Order {
+  id         String      @id @default(uuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id])
+  totalPrice Decimal     @db.Decimal(10, 2)
+  status     OrderStatus @default(COMPLETED)
+  items      OrderItem[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id            String   @id @default(uuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String?
+  product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName   String
+  unitPrice     Decimal  @db.Decimal(10, 2)
+  quantity      Int
+  deliveredData String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model KeyBatch {
+  id           String       @id @default(uuid())
+  name         String
+  prefix       String
+  type         KeyType      @default(SCRIPT)
+  scriptId     String?
+  script       Script?      @relation(fields: [scriptId], references: [id], onDelete: SetNull)
+  durationDays Int
+  count        Int
+  createdById  String
+  createdBy    User         @relation(fields: [createdById], references: [id])
+  keys         LicenseKey[]
+  createdAt    DateTime     @default(now())
+
+  @@index([createdById])
+  @@index([type])
+  @@index([scriptId])
+  @@index([createdAt])
+}
+
+model LicenseKey {
+  id           String           @id @default(uuid())
+  key          String           @unique
+  batchId      String
+  batch        KeyBatch         @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  type         KeyType          @default(SCRIPT)
+  durationDays Int
+  status          LicenseKeyStatus @default(UNUSED)
+  hwid            String?
+  hwidResetAt     DateTime?
+  redeemedAt      DateTime?
+  expiresAt       DateTime?
+  loaderLogs      LoaderLog[]
+  sessions        ScriptSession[]
+  programLogs     ProgramLog[]
+  programSessions ProgramSession[]
+  createdAt       DateTime         @default(now())
+
+  @@index([batchId])
+  @@index([type])
+  @@index([status])
+}
+
+model Payment {
+  id        String                @id @default(uuid())
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id])
+  amount    Decimal               @db.Decimal(10, 2)
+  method    PaymentMethod
+  status    PaymentStatus         @default(PENDING)
+  note      String?               @db.Text
+  truemoney TruemoneyTransaction?
+  bank      BankTransaction?
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+
+  @@index([userId])
+  @@index([method])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model TruemoneyTransaction {
+  id            String   @id @default(uuid())
+  paymentId     String   @unique
+  payment       Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  voucherCode   String   @unique
+  receiverPhone String
+  senderName    String?
+  redeemedAt    DateTime @default(now())
+}
+
+model BankTransaction {
+  id              String    @id @default(uuid())
+  paymentId       String    @unique
+  payment         Payment   @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  transRef        String?   @unique
+  senderBank      String?
+  senderAccount   String?
+  senderName      String?
+  receiverBank    String?
+  receiverAccount String?
+  slipImage       String?   @db.Text
+  transferredAt   DateTime?
+  verifiedAt      DateTime?
+}
+
+model TruemoneySetting {
+  id         String   @id @default(uuid())
+  enabled    Boolean  @default(false)
+  phone      String?
+  feePercent Decimal  @default(0) @db.Decimal(5, 2)
+  updatedAt  DateTime @updatedAt
+}
+
+model BankSetting {
+  id            String   @id @default(uuid())
+  enabled       Boolean  @default(false)
+  bankName      String?
+  accountName   String?
+  accountNumber String?
+  promptpayId   String?
+  feePercent    Decimal  @default(0) @db.Decimal(5, 2)
+  updatedAt     DateTime @updatedAt
+}
+
+model Script {
+  id            String    @id @default(uuid())
+  slug          String    @unique
+  name          String
+  description   String?   @db.Text
+  version       String    @default("1.0.0")
+
+  // Private GitHub source
+  githubRepo    String
+  githubBranch  String    @default("main")
+  githubPath    String
+
+  // Gzip-compressed cached copy (level 9)
+  contentGzip   Bytes?
+  rawSize       Int       @default(0)
+  gzipSize      Int       @default(0)
+  lastCommitSha String?
+  lastSyncedAt  DateTime?
+
+  // Flags (used in Phase 2 loader)
+  requireKey    Boolean     @default(true)
+  requireHwid   Boolean     @default(true)
+  isActive      Boolean     @default(true)
+  loadCount     Int         @default(0)
+
+  keyBatches    KeyBatch[]
+  loaderLogs    LoaderLog[]
+  sessions      ScriptSession[]
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([slug])
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model ScriptSession {
+  id           String      @id @default(uuid())
+  sessionId    String      @unique
+  scriptId     String
+  script       Script      @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  licenseKeyId String?
+  licenseKey   LicenseKey? @relation(fields: [licenseKeyId], references: [id], onDelete: SetNull)
+  robloxUserId String
+  hwid         String?
+  lastPingAt   DateTime    @default(now())
+  createdAt    DateTime    @default(now())
+
+  @@index([scriptId, lastPingAt])
+  @@index([lastPingAt])
+  @@index([licenseKeyId])
+}
+
+enum LoaderLogResult {
+  OK
+  INVALID_KEY
+  WRONG_TYPE
+  SCRIPT_MISMATCH
+  KEY_EXPIRED
+  KEY_BANNED
+  MISSING_KEY
+  MISSING_HWID
+  HWID_MISMATCH
+  SCRIPT_DISABLED
+  SCRIPT_NOT_READY
+  NOT_FOUND
+  RATE_LIMITED
+}
+
+model LoaderLog {
+  id           String          @id @default(uuid())
+  scriptId     String?
+  script       Script?         @relation(fields: [scriptId], references: [id], onDelete: SetNull)
+  scriptSlug   String
+  licenseKeyId String?
+  licenseKey   LicenseKey?     @relation(fields: [licenseKeyId], references: [id], onDelete: SetNull)
+  keyMasked    String?
+  hwid         String?
+  ipHash       String?
+  userAgent    String?
+  result       LoaderLogResult
+  message      String?
+  durationMs   Int             @default(0)
+  createdAt    DateTime        @default(now())
+
+  @@index([scriptId])
+  @@index([licenseKeyId])
+  @@index([result])
+  @@index([createdAt])
+}
+
+enum ProgramAction {
+  STATUS
+  REDEEM
+  RESET_HWID
+  HEARTBEAT
+  OFFLINE
+}
+
+enum ProgramLogResult {
+  OK
+  INVALID_KEY
+  WRONG_TYPE
+  KEY_EXPIRED
+  KEY_BANNED
+  MISSING_KEY
+  MISSING_HWID
+  HWID_MISMATCH
+  NO_HWID_BOUND
+  RESET_COOLDOWN
+  RATE_LIMITED
+}
+
+model ProgramSession {
+  id           String     @id @default(uuid())
+  licenseKeyId String
+  licenseKey   LicenseKey @relation(fields: [licenseKeyId], references: [id], onDelete: Cascade)
+  hwid         String     @unique
+  appVersion   String?
+  lastPingAt   DateTime   @default(now())
+  createdAt    DateTime   @default(now())
+
+  @@index([lastPingAt])
+  @@index([licenseKeyId])
+}
+
+model ProgramLog {
+  id           String           @id @default(uuid())
+  licenseKeyId String?
+  licenseKey   LicenseKey?      @relation(fields: [licenseKeyId], references: [id], onDelete: SetNull)
+  keyMasked    String?
+  hwid         String?
+  appVersion   String?
+  ipHash       String?
+  action       ProgramAction
+  result       ProgramLogResult
+  message      String?
+  durationMs   Int              @default(0)
+  createdAt    DateTime         @default(now())
+
+  @@index([licenseKeyId])
+  @@index([action])
+  @@index([result])
+  @@index([createdAt])
+}
+
+

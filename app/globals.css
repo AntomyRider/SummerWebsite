@@ -3,12 +3,14 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --scrollbar-thumb: #6b6b6b;
+  --scrollbar-track: transparent;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-anuphan), sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -22,5 +24,606 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-anuphan), sans-serif;
+}
+
+/* Minimal modern scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: #e5e5e5;
+    --scrollbar-track: #0a0a0a;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@keyframes palm-sway {
+  0% {
+    transform: rotate(-1.4deg);
+  }
+  100% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes palm-fronds-sway {
+  0% {
+    transform: rotate(-1.8deg);
+  }
+  100% {
+    transform: rotate(2.2deg);
+  }
+}
+
+.animate-palm-left {
+  transform-origin: 20% 100%;
+  animation: palm-sway 7s ease-in-out infinite alternate;
+}
+
+.animate-palm-right {
+  transform-origin: 80% 100%;
+  animation: palm-sway 8.4s ease-in-out -2.8s infinite alternate;
+}
+
+.animate-palm-fronds-left {
+  transform-origin: 182px 142px;
+  animation: palm-fronds-sway 5.2s ease-in-out -1s infinite alternate;
+}
+
+.animate-palm-fronds-right {
+  transform-origin: 182px 142px;
+  animation: palm-fronds-sway 6.1s ease-in-out -3.4s infinite alternate;
+}
+
+/* Hero display title 3D extrusion matched to top-down spotlight */
+.hero-title-extrude {
+  color: #431407;
+  text-shadow:
+    0 1px 0 #9a3412,
+    0 2px 0 #7c2d12,
+    0 3px 0 #6c240e,
+    0 4px 0 #4f1809,
+    0 5px 0 #340f05,
+    0 6px 0 #1f0803,
+    0 14px 26px rgba(0, 0, 0, 0.85),
+    0 0 36px rgba(249, 115, 22, 0.24);
+}
+
+.hero-title-face {
+  background-image: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #fff7ed 22%,
+    #fdba74 58%,
+    #ea580c 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.5px rgba(255, 247, 237, 0.28);
+  filter: drop-shadow(0 -1px 6px rgba(255, 237, 213, 0.25));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-palm-left,
+  .animate-palm-right,
+  .animate-palm-fronds-left,
+  .animate-palm-fronds-right {
+    animation: none;
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Toast & Topup Success Overlay Animations */
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-icon-pop {
+  0% {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-icon-draw {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes toast-icon-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2.5px);
+  }
+  55% {
+    transform: translateX(2.5px);
+  }
+  80% {
+    transform: translateX(-1px);
+  }
+}
+
+@keyframes toast-icon-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-2.5px);
+  }
+  65% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes toast-ring-draw {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes toast-ring-ping {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes topup-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes topup-spin-arc {
+  0% {
+    transform: rotate(0deg);
+    stroke-dashoffset: 140;
+  }
+  58% {
+    transform: rotate(450deg);
+    stroke-dashoffset: 66;
+  }
+  100% {
+    transform: rotate(720deg);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes topup-pop-fill {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes topup-draw-check {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes topup-halo-pulse {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+
+@keyframes topup-check-ping {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  75%, 100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.toast-popover {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  transition: opacity 180ms ease;
+  transition-behavior: allow-discrete;
+}
+
+/* Tooltip & Toggletip (Popover API + progressive CSS Anchor Positioning) */
+.tooltip-popover {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  color: inherit;
+  z-index: 60;
+}
+
+.tooltip-popover[data-anchor-mode="js"] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+
+.tooltip-popover:not(:is(:popover-open, .\:popover-open)):not([data-open="true"]) {
+  display: none;
+}
+
+.tooltip-popover[data-anchor-mode="js"][data-open="true"] {
+  display: block;
+}
+
+.tooltip-surface {
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 130ms ease-out,
+    transform 160ms cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.tooltip-popover:is(:popover-open, .\:popover-open, [data-open="true"]) .tooltip-surface {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+.tooltip-with-arrow::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgb(10 10 10 / 0.95);
+  border-color: rgb(38 38 38);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+
+.tooltip-popover[data-side="top"] .tooltip-with-arrow::before {
+  bottom: -4.5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.tooltip-popover[data-side="bottom"] .tooltip-with-arrow::before {
+  top: -4.5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  border-left-width: 1px;
+  border-top-width: 1px;
+}
+
+.tooltip-popover[data-side="left"] .tooltip-with-arrow::before {
+  right: -4.5px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  border-right-width: 1px;
+  border-top-width: 1px;
+}
+
+.tooltip-popover[data-side="right"] .tooltip-with-arrow::before {
+  left: -4.5px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  border-left-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.tooltip-popover[data-side="top"][data-align="start"] .tooltip-with-arrow::before,
+.tooltip-popover[data-side="bottom"][data-align="start"] .tooltip-with-arrow::before {
+  left: 14px;
+  transform: rotate(45deg);
+}
+
+.tooltip-popover[data-side="top"][data-align="end"] .tooltip-with-arrow::before,
+.tooltip-popover[data-side="bottom"][data-align="end"] .tooltip-with-arrow::before {
+  left: auto;
+  right: 14px;
+  transform: rotate(45deg);
+}
+
+.toast-item {
+  animation: toast-enter 260ms cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+
+.toast-icon-pop {
+  animation: toast-icon-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast-icon-draw {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: toast-icon-draw 340ms 90ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-icon-shake {
+  animation: toast-icon-shake 380ms 100ms ease-in-out both;
+}
+
+.toast-icon-bounce {
+  animation: toast-icon-bounce 420ms 110ms ease-out both;
+}
+
+.toast-ring-draw {
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  animation: toast-ring-draw 420ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+.toast-ring-ping {
+  opacity: 0;
+  transform-origin: center;
+  animation: toast-ring-ping 900ms 160ms cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+.toast-progress-bar {
+  transform-origin: left center;
+  animation-name: toast-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.topup-overlay-backdrop {
+  animation: topup-backdrop-in 260ms ease-out both;
+}
+
+.topup-smooth-card {
+  width: 96px;
+  padding: 14px;
+  border-radius: 48px;
+  overflow: hidden;
+  will-change: width, padding, border-radius, border-color;
+  transition:
+    width 580ms cubic-bezier(0.19, 1, 0.22, 1),
+    padding 580ms cubic-bezier(0.19, 1, 0.22, 1),
+    border-radius 580ms cubic-bezier(0.19, 1, 0.22, 1),
+    border-color 420ms ease;
+}
+
+.topup-smooth-card.is-expanded {
+  width: min(344px, calc(100vw - 48px));
+  padding: 24px;
+  border-radius: 28px;
+}
+
+.topup-expand-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  margin-top: 0;
+  transition:
+    grid-template-rows 580ms cubic-bezier(0.19, 1, 0.22, 1),
+    margin-top 580ms cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.topup-smooth-card.is-expanded .topup-expand-grid {
+  grid-template-rows: 1fr;
+  margin-top: 16px;
+}
+
+.topup-expand-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transform-origin: top center;
+  transition:
+    opacity 420ms 120ms cubic-bezier(0.19, 1, 0.22, 1),
+    transform 520ms 60ms cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.topup-smooth-card.is-expanded .topup-expand-inner {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.topup-arc-anim {
+  stroke-dasharray: 176;
+  stroke-dashoffset: 140;
+  transform-origin: center;
+  animation: topup-spin-arc 720ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.topup-fill-anim {
+  transform-origin: center;
+  opacity: 0;
+  animation: topup-pop-fill 320ms 580ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+.topup-check-anim {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: topup-draw-check 280ms 680ms ease-out forwards;
+}
+
+.topup-halo-anim {
+  opacity: 0;
+  transform-origin: center;
+  animation: topup-halo-pulse 700ms 600ms ease-out forwards;
+}
+
+.topup-ping-anim {
+  opacity: 0;
+  transform-origin: center;
+  animation: topup-check-ping 1.6s 720ms cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip-surface,
+  .toast-item,
+  .toast-icon-pop,
+  .toast-icon-draw,
+  .toast-icon-shake,
+  .toast-icon-bounce,
+  .toast-ring-draw,
+  .toast-ring-ping,
+  .toast-progress-bar,
+  .topup-overlay-backdrop,
+  .topup-smooth-card,
+  .topup-expand-grid,
+  .topup-expand-inner,
+  .topup-arc-anim,
+  .topup-fill-anim,
+  .topup-check-anim,
+  .topup-halo-anim,
+  .topup-ping-anim {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .toast-icon-draw,
+  .toast-ring-draw,
+  .topup-arc-anim,
+  .topup-check-anim {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .toast-ring-ping {
+    opacity: 0 !important;
+  }
+
+  .topup-fill-anim {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .topup-halo-anim,
+  .topup-ping-anim {
+    opacity: 0 !important;
+  }
+
+  .topup-smooth-card {
+    width: min(344px, calc(100vw - 48px));
+    padding: 24px;
+    border-radius: 28px;
+  }
+
+  .topup-expand-grid {
+    grid-template-rows: 1fr;
+    margin-top: 16px;
+  }
+
+  .topup-expand-inner {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Reusable Stagger entrance animation (components/animations/stagger.tsx) */
+@keyframes stagger-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stagger-item {
+    animation-name: stagger-item-in;
+    animation-duration: var(--stagger-duration, 560ms);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-delay: var(--stagger-delay, 0ms);
+    animation-fill-mode: both;
+  }
 }

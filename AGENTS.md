@@ -36,3 +36,29 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Required Skills (Always Active)
+
+On every conversation and every user request in this workspace, you MUST enforce and apply the following skills without skipping:
+
+1. **Caveman (`caveman`)**:
+   - Always read and follow `C:\Users\pepot\.agents\skills\caveman\SKILL.md` for every response (default level: `full` — terse, zero fluff, keep technical accuracy and match the user's language).
+   - Stay in caveman mode for the entire session unless the user explicitly says `stop caveman` or `normal mode` (or when Auto-Clarity applies for security warnings, destructive confirmations, or ambiguity).
+
+2. **Superpowers (`using-superpowers`)**:
+   - Always read and follow `C:\Users\pepot\.gemini\config\plugins\superpowers\skills\using-superpowers\SKILL.md` BEFORE taking action or responding.
+   - Whenever a Superpowers skill has even a 1% chance of applying, you MUST read and follow it:
+     - Creative work, new features, UI/behavior changes: `brainstorming` first
+     - Multi-step implementation: `writing-plans` / `executing-plans`
+     - Bugs, test failures, unexpected behavior: `systematic-debugging` first
+     - Feature/bugfix implementation: `test-driven-development`
+     - Before claiming work is done, fixed, or passing: `verification-before-completion`
+
+3. **Frontend Design (`frontend-design`)**:
+   - Whenever building new UI, pages, or components, ALWAYS read and follow `C:\Users\pepot\.agents\skills\frontend-design\SKILL.md` to ensure distinctive, intentional visual design with zero generic AI slop.
+
+4. **Redesign Existing Projects (`redesign-existing-projects`)**:
+   - Whenever improving, auditing, or restyling existing pages or UI, ALWAYS read and follow `C:\Users\pepot\.agents\skills\redesign-existing-projects\SKILL.md` to remove generic AI patterns without breaking functionality.
+
+5. **Modern Web Guidance (`modern-web-guidance`)**:
+   - Whenever writing HTML, CSS, or client-side DOM/JS code, ALWAYS read and follow `C:\Users\pepot\.gemini\config\plugins\modern-web-guidance-plugin\skills\modern-web-guidance\SKILL.md` first.
