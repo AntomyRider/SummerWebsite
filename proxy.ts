@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getPublicOrigin } from "@/lib/seo";
 import { SESSION_COOKIE_NAME, verifySession } from "@/lib/session";
 
 export async function proxy(request: NextRequest) {
@@ -10,7 +11,8 @@ export async function proxy(request: NextRequest) {
     if (isApiRoute) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const loginUrl = new URL("/api/v1/public/auth/discord", request.url);
+    const origin = getPublicOrigin(request);
+    const loginUrl = new URL("/api/v1/public/auth/discord", origin);
     loginUrl.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
   }
@@ -19,7 +21,7 @@ export async function proxy(request: NextRequest) {
     if (isApiRoute) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL("/", getPublicOrigin(request)));
   }
 
   return NextResponse.next();

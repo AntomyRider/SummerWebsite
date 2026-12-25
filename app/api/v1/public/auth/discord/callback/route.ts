@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getPublicOrigin } from "@/lib/seo";
 import {
   buildDiscordAvatarUrl,
   exchangeDiscordCode,
@@ -107,7 +108,7 @@ export async function GET(request: NextRequest) {
 
     const redirectTarget = new URL(
       sanitizeNextPath(stored.next),
-      request.url
+      getPublicOrigin(request)
     );
     const response = NextResponse.redirect(redirectTarget);
     clearOAuthStateCookie(response);

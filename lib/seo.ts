@@ -5,7 +5,9 @@ export const DEFAULT_DESCRIPTION =
   "ศูนย์รวมสคริปต์และโปรแกรมจัดการอัตโนมัติ พร้อมระบบคีย์และเติมเงินออนไลน์";
 
 export function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const raw =
+    process.env.PUBLIC_APP_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (raw) {
     try {
       const parsed = new URL(raw);
@@ -15,6 +17,52 @@ export function getSiteUrl(): string {
     }
   }
   return "http://localhost:3000";
+}
+
+/**
+ * Resolves the external public origin for HTTP redirects behind reverse proxies
+ * and inside Docker standalone (where request.url may bind to 0.0.0.0:3000).
+ */
+export function getPublicOrigin(request: Request): string {
+  const configured =
+    process.env.PUBLIC_APP_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore invalid env URL and fall through to forwarded headers
+    }
+  }
+
+  const forwardedHost = request.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const hostHeader = request.headers.get("host")?.split(",")[0]?.trim();
+  const host = forwardedHost || hostHeader;
+
+  if (
+    host &&
+    !host.startsWith("0.0.0.0") &&
+    !host.startsWith("[::]") &&
+    !host.startsWith("::")
+  ) {
+    const forwardedProto = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim();
+    const proto =
+      forwardedProto === "https" || forwardedProto === "http"
+        ? forwardedProto
+        : new URL(request.url).protocol.replace(":", "");
+    return `${proto}://${host}`;
+  }
+
+  return new URL(request.url).origin;
 }
 
 export type CreateMetadataOptions = {
