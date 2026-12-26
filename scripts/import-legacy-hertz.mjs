@@ -10,6 +10,7 @@
  *
  * Optional flags:
  *   --dry-run                  Parse and validate only; no DB changes.
+ *   --skip-keys                Import Orders and Payments only; skip KeyBatch/LicenseKey.
  *   --receiver-phone=08xxxxxxx Store receiverPhone for imported TrueMoney transactions (default: "legacy").
  *   --ban-keys=KEY1,KEY2       Import matching legacy keys with status BANNED (e.g. exposed keys).
  *
@@ -24,6 +25,7 @@ const LEGACY_BATCH_ID = "legacy-hertz-program-batch";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
+const skipKeys = args.includes("--skip-keys");
 const filePath = args.find((a) => !a.startsWith("--"));
 
 const receiverPhoneArg = args.find((a) => a.startsWith("--receiver-phone="));
@@ -44,7 +46,7 @@ const bannedKeySet = new Set(
 
 if (!filePath) {
   console.error(
-    "Usage: node scripts/import-legacy-hertz.mjs <hertz_db.sql> [--dry-run] [--receiver-phone=...] [--ban-keys=K1,K2]"
+    "Usage: node scripts/import-legacy-hertz.mjs <hertz_db.sql> [--dry-run] [--skip-keys] [--receiver-phone=...] [--ban-keys=K1,K2]"
   );
   process.exit(1);
 }
@@ -390,7 +392,7 @@ const forcedBans = legacyKeys.filter((k) => bannedKeySet.has(k.key)).length;
 console.log(`Parsed backup: ${filePath}`);
 console.log(`- Users in backup:    ${legacyUsers.length}`);
 console.log(
-  `- Keys in backup:     ${legacyKeys.length} (UNUSED: ${keyStats.UNUSED ?? 0}, ACTIVE: ${keyStats.ACTIVE ?? 0}, EXPIRED: ${keyStats.EXPIRED ?? 0}, BANNED: ${keyStats.BANNED ?? 0})`
+  `- Keys in backup:     ${legacyKeys.length} (UNUSED: ${keyStats.UNUSED ?? 0}, ACTIVE: ${keyStats.ACTIVE ?? 0}, EXPIRED: ${keyStats.EXPIRED ?? 0}, BANNED: ${keyStats.BANNED ?? 0})${skipKeys ? " [SKIPPED via --skip-keys]" : ""}`
 );
 if (bannedKeySet.size > 0) {
   console.log(`  (--ban-keys matched ${forcedBans}/${bannedKeySet.size} keys)`);
@@ -462,67 +464,69 @@ try {
     }
   }
 
-  // Pick a KeyBatch owner (prefer ADMIN, fallback to any existing User)
-  const ownerRes = await client.query(
-    `SELECT "id" FROM "User" ORDER BY (CASE WHEN "role" = 'ADMIN' THEN 0 ELSE 1 END), "createdAt" ASC LIMIT 1`
-  );
-  if (!ownerRes.rows[0]?.id) {
-    throw new Error("No User found in PostgreSQL to own the legacy KeyBatch.");
-  }
-  const batchOwnerId = String(ownerRes.rows[0].id);
-
-  await client.query(
-    `
-    INSERT INTO "KeyBatch" ("id", "name", "prefix", "type", "scriptId", "durationDays", "count", "createdById", "createdAt")
-    VALUES ($1, 'Legacy Hertz Import', 'HERTZ', 'PROGRAM'::"KeyType", NULL, 30, $2, $3, $4)
-    ON CONFLICT ("id") DO NOTHING
-    `,
-    [LEGACY_BATCH_ID, legacyKeys.length, batchOwnerId, now]
-  );
-
-  // Import LicenseKey rows (idempotent on unique "key")
+  // Import LicenseKey rows (idempotent on unique "key") unless --skip-keys is set
   let keysInserted = 0;
   let keysSkipped = 0;
-  for (const k of legacyKeys) {
-    const res = await client.query(
-      `
-      INSERT INTO "LicenseKey" (
-        "id", "key", "batchId", "type", "durationDays", "status",
-        "hwid", "hwidResetAt", "redeemedAt", "expiresAt", "createdAt"
-      )
-      VALUES (
-        $1, $2, $3, 'PROGRAM'::"KeyType", $4, $5::"LicenseKeyStatus",
-        $6, $7, $8, $9, $10
-      )
-      ON CONFLICT ("key") DO NOTHING
-      RETURNING "id"
-      `,
-      [
-        k.id,
-        k.key,
-        LEGACY_BATCH_ID,
-        k.durationDays,
-        k.status,
-        k.hwid,
-        k.hwidResetAt,
-        k.redeemedAt,
-        k.expiresAt,
-        k.createdAt,
-      ]
+  if (!skipKeys) {
+    // Pick a KeyBatch owner (prefer ADMIN, fallback to any existing User)
+    const ownerRes = await client.query(
+      `SELECT "id" FROM "User" ORDER BY (CASE WHEN "role" = 'ADMIN' THEN 0 ELSE 1 END), "createdAt" ASC LIMIT 1`
     );
-    if (res.rowCount && res.rowCount > 0) keysInserted += 1;
-    else keysSkipped += 1;
-  }
+    if (!ownerRes.rows[0]?.id) {
+      throw new Error("No User found in PostgreSQL to own the legacy KeyBatch.");
+    }
+    const batchOwnerId = String(ownerRes.rows[0].id);
 
-  // Keep KeyBatch.count accurate
-  await client.query(
-    `
-    UPDATE "KeyBatch"
-    SET "count" = (SELECT COUNT(*)::int FROM "LicenseKey" WHERE "batchId" = $1)
-    WHERE "id" = $1
-    `,
-    [LEGACY_BATCH_ID]
-  );
+    await client.query(
+      `
+      INSERT INTO "KeyBatch" ("id", "name", "prefix", "type", "scriptId", "durationDays", "count", "createdById", "createdAt")
+      VALUES ($1, 'Legacy Hertz Import', 'HERTZ', 'PROGRAM'::"KeyType", NULL, 30, $2, $3, $4)
+      ON CONFLICT ("id") DO NOTHING
+      `,
+      [LEGACY_BATCH_ID, legacyKeys.length, batchOwnerId, now]
+    );
+
+    for (const k of legacyKeys) {
+      const res = await client.query(
+        `
+        INSERT INTO "LicenseKey" (
+          "id", "key", "batchId", "type", "durationDays", "status",
+          "hwid", "hwidResetAt", "redeemedAt", "expiresAt", "createdAt"
+        )
+        VALUES (
+          $1, $2, $3, 'PROGRAM'::"KeyType", $4, $5::"LicenseKeyStatus",
+          $6, $7, $8, $9, $10
+        )
+        ON CONFLICT ("key") DO NOTHING
+        RETURNING "id"
+        `,
+        [
+          k.id,
+          k.key,
+          LEGACY_BATCH_ID,
+          k.durationDays,
+          k.status,
+          k.hwid,
+          k.hwidResetAt,
+          k.redeemedAt,
+          k.expiresAt,
+          k.createdAt,
+        ]
+      );
+      if (res.rowCount && res.rowCount > 0) keysInserted += 1;
+      else keysSkipped += 1;
+    }
+
+    // Keep KeyBatch.count accurate
+    await client.query(
+      `
+      UPDATE "KeyBatch"
+      SET "count" = (SELECT COUNT(*)::int FROM "LicenseKey" WHERE "batchId" = $1)
+      WHERE "id" = $1
+      `,
+      [LEGACY_BATCH_ID]
+    );
+  }
 
   // Import Order + OrderItem rows (productId NULL so new Product rows are untouched)
   let ordersInserted = 0;
@@ -623,7 +627,9 @@ try {
   await client.query("COMMIT");
   console.log("Import committed successfully:");
   console.log(`- Users created (missing only): ${usersCreated}`);
-  console.log(`- Keys inserted: ${keysInserted}, skipped: ${keysSkipped}`);
+  console.log(
+    `- Keys inserted: ${keysInserted}, skipped: ${keysSkipped}${skipKeys ? " [SKIPPED]" : ""}`
+  );
   console.log(
     `- Orders inserted: ${ordersInserted}, skipped: ${ordersSkipped}, missingUser: ${ordersMissingUser}`
   );
